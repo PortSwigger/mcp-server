@@ -9,6 +9,8 @@ import net.portswigger.mcp.Swing
 import net.portswigger.mcp.config.components.*
 import net.portswigger.mcp.providers.Provider
 import java.awt.BorderLayout
+import java.awt.Color
+import java.awt.Graphics
 import java.awt.FlowLayout
 import java.awt.Component.CENTER_ALIGNMENT
 import java.awt.GridBagLayout
@@ -223,15 +225,25 @@ class ConfigUi(
         panel.add(columnsPanel, BorderLayout.CENTER)
     }
 
-    private fun nativeMcpBanner() = JPanel(FlowLayout(FlowLayout.LEFT, Design.Spacing.SM, 0)).apply {
-        border = BorderFactory.createCompoundBorder(
-            BorderFactory.createMatteBorder(0, 0, 2, 0, Design.Colors.warning),
-            BorderFactory.createEmptyBorder(Design.Spacing.SM, Design.Spacing.LG, Design.Spacing.SM, Design.Spacing.LG)
-        )
-        add(JLabel("Burp Suite Professional now has a built-in MCP server, so you may not need this extension.").apply {
+    private fun nativeMcpBanner() = object : JPanel(FlowLayout(FlowLayout.LEFT, Design.Spacing.SM, 0)) {
+        // ponytail: tint derived from theme colours on each paint, so it follows light/dark theme switches
+        override fun paintComponent(g: Graphics) {
+            val w = Design.Colors.warning
+            g.color = Design.Colors.surface
+            g.fillRect(0, 0, width, height)
+            g.color = Color(w.red, w.green, w.blue, 36)
+            g.fillRect(0, 0, width, height)
+        }
+    }.apply {
+        border = BorderFactory.createEmptyBorder(Design.Spacing.MD, Design.Spacing.LG, Design.Spacing.MD, Design.Spacing.LG)
+        add(JLabel("Burp Suite Professional now has a built-in MCP server.").apply {
             font = Design.Typography.labelLarge
             foreground = Design.Colors.onSurface
         })
-        add(Anchor(text = "Learn about native MCP in Burp", url = NATIVE_MCP_DOCS_URL))
+        add(JLabel("Set it up from the Agents tab - you may not need this extension.").apply {
+            font = Design.Typography.bodyMedium
+            foreground = Design.Colors.onSurface
+        })
+        add(Anchor(text = "Learn more", url = NATIVE_MCP_DOCS_URL))
     }
 }
