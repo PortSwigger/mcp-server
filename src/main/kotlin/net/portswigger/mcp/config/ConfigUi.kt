@@ -9,6 +9,7 @@ import net.portswigger.mcp.Swing
 import net.portswigger.mcp.config.components.*
 import net.portswigger.mcp.providers.Provider
 import java.awt.BorderLayout
+import java.awt.FlowLayout
 import java.awt.Component.CENTER_ALIGNMENT
 import java.awt.GridBagLayout
 import javax.swing.*
@@ -180,19 +181,6 @@ class ConfigUi(
                     text = "Learn more about the Model Context Protocol",
                     url = "https://modelcontextprotocol.io/introduction"
                 ).apply { alignmentX = CENTER_ALIGNMENT })
-
-            if (isProfessional) {
-                add(createVerticalStrut(Design.Spacing.LG))
-                add(JLabel("Burp Suite Professional now has a built-in MCP server.").apply {
-                    font = Design.Typography.bodyLarge
-                    foreground = Design.Colors.warning
-                    alignmentX = CENTER_ALIGNMENT
-                })
-                add(createVerticalStrut(Design.Spacing.SM))
-                add(Anchor(text = "Learn about native MCP in Burp", url = NATIVE_MCP_DOCS_URL).apply {
-                    alignmentX = CENTER_ALIGNMENT
-                })
-            }
         }
 
         leftPanel.add(headerBox)
@@ -227,7 +215,23 @@ class ConfigUi(
 
         rightPanelContent.add(installationPanel)
 
+        if (isProfessional) {
+            panel.add(nativeMcpBanner(), BorderLayout.NORTH)
+        }
+
         val columnsPanel = ResponsiveColumnsPanel(leftPanel, rightPanel)
         panel.add(columnsPanel, BorderLayout.CENTER)
+    }
+
+    private fun nativeMcpBanner() = JPanel(FlowLayout(FlowLayout.LEFT, Design.Spacing.SM, 0)).apply {
+        border = BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(0, 0, 2, 0, Design.Colors.warning),
+            BorderFactory.createEmptyBorder(Design.Spacing.SM, Design.Spacing.LG, Design.Spacing.SM, Design.Spacing.LG)
+        )
+        add(JLabel("Burp Suite Professional now has a built-in MCP server, so you may not need this extension.").apply {
+            font = Design.Typography.labelLarge
+            foreground = Design.Colors.onSurface
+        })
+        add(Anchor(text = "Learn about native MCP in Burp", url = NATIVE_MCP_DOCS_URL))
     }
 }
