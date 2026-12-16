@@ -9,13 +9,20 @@ import net.portswigger.mcp.Swing
 import net.portswigger.mcp.config.components.*
 import net.portswigger.mcp.providers.Provider
 import java.awt.BorderLayout
+import java.awt.Color
+import java.awt.Graphics
+import java.awt.FlowLayout
 import java.awt.Component.CENTER_ALIGNMENT
 import java.awt.GridBagLayout
 import javax.swing.*
 import javax.swing.Box.*
 import javax.swing.JOptionPane.ERROR_MESSAGE
 
-class ConfigUi(private val config: McpConfig, private val providers: List<Provider>) {
+class ConfigUi(
+    private val config: McpConfig,
+    private val providers: List<Provider>,
+    private val isProfessional: Boolean = false,
+) {
 
     private val panel = JPanel(BorderLayout())
     val component: JComponent get() = panel
@@ -208,7 +215,47 @@ class ConfigUi(private val config: McpConfig, private val providers: List<Provid
 
         rightPanelContent.add(installationPanel)
 
+        if (isProfessional) {
+            panel.add(nativeMcpBanner(), BorderLayout.NORTH)
+        }
+
         val columnsPanel = ResponsiveColumnsPanel(leftPanel, rightPanel)
         panel.add(columnsPanel, BorderLayout.CENTER)
+    }
+
+    private fun nativeMcpBanner() = object : JPanel(FlowLayout(FlowLayout.LEFT, Design.Spacing.SM, 0)) {
+        // ponytail: tint derived from theme colours on each paint, so it follows light/dark theme switches
+        override fun paintComponent(g: Graphics) {
+            val w = Design.Colors.warning
+            g.color = Design.Colors.surface
+            g.fillRect(0, 0, width, height)
+            g.color = Color(w.red, w.green, w.blue, 36)
+            g.fillRect(0, 0, width, height)
+        }
+    }.apply {
+        border = BorderFactory.createEmptyBorder(Design.Spacing.MD, Design.Spacing.LG, Design.Spacing.MD, Design.Spacing.LG)
+        add(JLabel("Burp Suite Professional now has a built-in MCP server.").apply {
+            font = Design.Typography.labelLarge
+            foreground = Design.Colors.onSurface
+        })
+        add(JLabel("You may not need this extension.").apply {
+            font = Design.Typography.bodyMedium
+            foreground = Design.Colors.onSurface
+        })
+        add(Anchor(text = "Open the Agents tab", onClick = ::selectAgentsTab))
+    }
+
+    // ponytail: Montoya has no API to switch suite tabs, so find Burp's tab bar from our own tab.
+    // Breaks quietly if Burp stops using a JTabbedPane for its main tabs.
+    private fun selectAgentsTab() {
+        var tabs = SwingUtilities.getAncestorOfClass(JTabbedPane::class.java, panel) as JTabbedPane?
+        while (tabs != null) {
+            val index = tabs.indexOfTab("Agents")
+            if (index >= 0) {
+                tabs.selectedIndex = index
+                return
+            }
+            tabs = SwingUtilities.getAncestorOfClass(JTabbedPane::class.java, tabs) as JTabbedPane?
+        }
     }
 }
