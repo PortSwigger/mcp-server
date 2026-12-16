@@ -18,8 +18,6 @@ import javax.swing.*
 import javax.swing.Box.*
 import javax.swing.JOptionPane.ERROR_MESSAGE
 
-private const val NATIVE_MCP_DOCS_URL = "https://portswigger.net/burp/documentation/desktop/tools/agents"
-
 class ConfigUi(
     private val config: McpConfig,
     private val providers: List<Provider>,
@@ -240,10 +238,24 @@ class ConfigUi(
             font = Design.Typography.labelLarge
             foreground = Design.Colors.onSurface
         })
-        add(JLabel("Set it up from the Agents tab - you may not need this extension.").apply {
+        add(JLabel("You may not need this extension.").apply {
             font = Design.Typography.bodyMedium
             foreground = Design.Colors.onSurface
         })
-        add(Anchor(text = "Learn more", url = NATIVE_MCP_DOCS_URL))
+        add(Anchor(text = "Open the Agents tab", onClick = ::selectAgentsTab))
+    }
+
+    // ponytail: Montoya has no API to switch suite tabs, so find Burp's tab bar from our own tab.
+    // Breaks quietly if Burp stops using a JTabbedPane for its main tabs.
+    private fun selectAgentsTab() {
+        var tabs = SwingUtilities.getAncestorOfClass(JTabbedPane::class.java, panel) as JTabbedPane?
+        while (tabs != null) {
+            val index = tabs.indexOfTab("Agents")
+            if (index >= 0) {
+                tabs.selectedIndex = index
+                return
+            }
+            tabs = SwingUtilities.getAncestorOfClass(JTabbedPane::class.java, tabs) as JTabbedPane?
+        }
     }
 }
