@@ -15,7 +15,14 @@ import javax.swing.*
 import javax.swing.Box.*
 import javax.swing.JOptionPane.ERROR_MESSAGE
 
-class ConfigUi(private val config: McpConfig, private val providers: List<Provider>) {
+// TODO before merge: replace with the native MCP docs page once it is live.
+const val NATIVE_MCP_DOCS_URL = "https://portswigger.net/burp/documentation/desktop"
+
+class ConfigUi(
+    private val config: McpConfig,
+    private val providers: List<Provider>,
+    private val isProfessional: Boolean = false,
+) {
 
     private val panel = JPanel(BorderLayout())
     val component: JComponent get() = panel
@@ -174,6 +181,19 @@ class ConfigUi(private val config: McpConfig, private val providers: List<Provid
                     text = "Learn more about the Model Context Protocol",
                     url = "https://modelcontextprotocol.io/introduction"
                 ).apply { alignmentX = CENTER_ALIGNMENT })
+
+            if (isProfessional) {
+                add(createVerticalStrut(Design.Spacing.LG))
+                add(JLabel("Burp Suite Professional now has a built-in MCP server.").apply {
+                    font = Design.Typography.bodyLarge
+                    foreground = Design.Colors.warning
+                    alignmentX = CENTER_ALIGNMENT
+                })
+                add(createVerticalStrut(Design.Spacing.SM))
+                add(Anchor(text = "Learn about native MCP in Burp", url = NATIVE_MCP_DOCS_URL).apply {
+                    alignmentX = CENTER_ALIGNMENT
+                })
+            }
         }
 
         leftPanel.add(headerBox)
