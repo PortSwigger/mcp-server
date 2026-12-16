@@ -15,8 +15,7 @@ import javax.swing.*
 import javax.swing.Box.*
 import javax.swing.JOptionPane.ERROR_MESSAGE
 
-// TODO before merge: replace with the native MCP docs page once it is live.
-const val NATIVE_MCP_DOCS_URL = "https://portswigger.net/burp/documentation/desktop"
+private const val NATIVE_MCP_DOCS_URL = "https://portswigger.net/burp/documentation/desktop/tools/agents"
 
 class ConfigUi(
     private val config: McpConfig,
