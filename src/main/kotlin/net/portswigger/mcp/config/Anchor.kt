@@ -11,16 +11,7 @@ import javax.swing.JLabel
 import javax.swing.KeyStroke
 import javax.swing.UIManager
 
-class Anchor(text: String, private val onClick: () -> Unit) : JLabel(text) {
-
-    constructor(text: String, url: String) : this(text, {
-        try {
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().browse(URI(url))
-            }
-        } catch (_: Exception) {
-        }
-    })
+class Anchor(text: String, private val url: String) : JLabel(text) {
 
     init {
         font = font.deriveFont(mapOf(TextAttribute.UNDERLINE to TextAttribute.UNDERLINE_ON))
@@ -29,7 +20,14 @@ class Anchor(text: String, private val onClick: () -> Unit) : JLabel(text) {
         isFocusable = true
 
         val openLinkAction = object : AbstractAction() {
-            override fun actionPerformed(e: ActionEvent?) = onClick()
+            override fun actionPerformed(e: ActionEvent?) {
+                try {
+                    if (Desktop.isDesktopSupported()) {
+                        Desktop.getDesktop().browse(URI(url))
+                    }
+                } catch (_: Exception) {
+                }
+            }
         }
 
         actionMap.put("pressed", openLinkAction)
