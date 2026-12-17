@@ -7,7 +7,7 @@ SerialVersion: 14
 MinPlatformVersion: 26
 ProOnly: False
 Author: Daniel S, PortSwigger & Daniel Allen, PortSwigger
-ShortDescription: Integrate with AI Clients using the MCP. Using Burp Pro? Check out native MCP integration instead.
+ShortDescription: Integrate with AI Clients using MCP. Using Burp Pro? Check out native MCP integration instead.
 EntryPoint: burp-mcp-all.jar
 BuildCommand: ./gradlew embedProxyJar
 SupportedProducts: Pro, Community
